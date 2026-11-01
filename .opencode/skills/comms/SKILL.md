@@ -87,5 +87,5 @@ Needs a work/school identity — consumer accounts have limited `/chats` support
 - Full table: `docs/TROUBLESHOOTING.md`. Setup: `docs/ONBOARDING.md`.
 - REST mirror (console/automation): `GET /api/v1/outbox|inbound|status`,
   `POST /api/v1/send`, per-channel `GET|POST
-  /api/v1/channel/{channel}/{threads,history,send}`, `GET /api/capabilities`,
-  `POST /api/shutdown`.
+  /api/v1/channel/{channel}/{threads,history,send}`, `GET /api/v1/allowlists`,
+  `GET /api/capabilities`, `POST /api/shutdown`.
