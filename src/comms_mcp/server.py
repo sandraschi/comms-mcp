@@ -648,6 +648,27 @@ async def api_channels():
     return {"channels": await channel_statuses()}
 
 
+@app.get("/api/v1/allowlists")
+async def api_allowlists():
+    """Per-channel send allowlists (Allowlist page).
+
+    Values are recipient ids/numbers the operator configured — the same
+    gate `send` enforces. No tokens or credentials are returned.
+    """
+    from .adapters import signal, slack, teams, whatsapp
+    from .adapters.telegram import chat_allowlist as tg_allow
+
+    return {
+        "allowlists": {
+            "telegram": tg_allow(),
+            "whatsapp": whatsapp.allow_numbers(),
+            "slack": slack.allow_channels(),
+            "teams": teams.allow_list(),
+            "signal": signal.allow_recipients(),
+        }
+    }
+
+
 # Writable config surface (Settings Channels section). Keys outside this
 # allowlist are rejected — the browser can never touch anything else.
 _WRITABLE_ENV_KEYS = frozenset(
@@ -964,6 +985,7 @@ async def api_capabilities():
             "GET /api/v1/inbound",
             "GET /api/v1/status",
             "GET /api/v1/channels",
+            "GET /api/v1/allowlists",
             "GET /api/v1/channel/{channel}/threads",
             "GET /api/v1/channel/{channel}/history",
             "POST /api/v1/channel/{channel}/send",

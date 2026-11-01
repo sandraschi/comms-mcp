@@ -358,3 +358,16 @@ async def test_channel_send_delegates_to_outbox(tmp_path, monkeypatch):
         "signal", _JsonRequest({"chat_id": "+15550001111", "text": "ping"})
     )
     assert result["success"] is True
+
+
+@pytest.mark.asyncio
+async def test_allowlists_returns_all_channels_without_secrets():
+    import json
+
+    result = await server.api_allowlists()
+    lists = result["allowlists"]
+    assert set(lists) == {"telegram", "whatsapp", "slack", "teams", "signal"}
+    blob = json.dumps(result)
+    assert "TOKEN" not in blob and "SECRET" not in blob
+    assert isinstance(lists["telegram"], list)
+    assert isinstance(lists["teams"], (list, dict))
