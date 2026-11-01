@@ -283,14 +283,17 @@ figures that depend on live data are shown with a visible MOCK badge — they ar
 samples, not real counts, and they disappear once onboarding succeeds.
 
 The Inbox page lists inbound messages; the Outbox page lists send attempts with
-their state and errors; the Allowlist page summarises which recipients are allowed
-per channel; the Settings page handles model providers for the chat surface; the
-Logs page tails the server's in-memory log; and the Help page links to the docs.
+their state and errors; the Allowlist page shows one card per channel with the
+recipients allowed on each; the Settings page handles model providers for the
+chat surface; the Logs page tails the server's in-memory log; and the Help page
+links to the docs.
 Each service also has its own page — Telegram, WhatsApp, Slack, Teams, Signal —
 with that channel's status, thread picker, message history, send box (thread
 replies and Telegram HTML where the channel supports them), and its slice of the
 outbox. Pairing and auth banners on those pages link back to Settings when a
 channel needs linking first.
+The dashboard doubles as a hub: a Services section with one live status card per
+channel linking to its page, and a Test-send box that sends via any channel.
 For a first-time user, the fastest path is: open the dashboard, follow the
 onboarding prompt, set up one channel, then use the Test-send control to prove the
 round trip.
@@ -308,6 +311,7 @@ Some integrations are easier over HTTP than over MCP. The daemon exposes:
 - `GET /api/v1/inbound` — stored inbound messages, optionally by chat.
 - `GET /api/v1/status` — Telegram-centric status with allowlist and stats.
 - `GET /api/v1/channels` — per-channel setup state (no secrets).
+- `GET /api/v1/allowlists` — every channel's send allowlist (no secrets).
 - `GET /api/v1/channel/{channel}/threads` — thread picker data: live channel
   list where the adapter supports it, allowlist otherwise.
 - `GET /api/v1/channel/{channel}/history?chat_id=&limit=` — live history for

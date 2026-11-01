@@ -1,4 +1,4 @@
-# comms-mcp — full LLM reference (v0.9.0)
+# comms-mcp — full LLM reference (v0.9.1)
 
 Unified fleet comms gateway. One portmanteau tool `comms_ops` with operations
 send / read_recent / list_threads / status / auth / help / history / search /
@@ -52,6 +52,7 @@ Dual transport per SOTA_REQUIREMENTS 2.3.
 - GET /api/v1/inbound?chat_id=&limit= — recent inbound
 - GET /api/v1/status — bot + allowlist + stats
 - GET /api/v1/channels — per-channel setup state (no secrets)
+- GET /api/v1/allowlists — per-channel send allowlists (no secrets)
 - GET /api/v1/channel/{channel}/threads — thread picker (live list or allowlist)
 - GET /api/v1/channel/{channel}/history?chat_id=&limit= — live (slack/teams) or local store
 - POST /api/v1/channel/{channel}/send — {chat_id, text, thread_ts?, parse_mode?}, allowlist-gated

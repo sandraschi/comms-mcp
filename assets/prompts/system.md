@@ -368,7 +368,8 @@ The health endpoint is the readiness probe. The outbox and inbound endpoints bac
 the console's list pages. The per-channel endpoints
 (`/api/v1/channel/{channel}/threads|history|send`) back the console's
 per-service pages — one page per channel with status, threads, history, send,
-and a per-channel outbox slice. The capabilities endpoint describes the server to
+and a per-channel outbox slice. The allowlists endpoint exposes every channel's
+send gate for the Allowlist page. The capabilities endpoint describes the server to
 integrators. The skills endpoints expose the bundled agent skill. The shutdown
 endpoint is the orderly stop. There is also a small LLM surface for the console's
 chat and settings pages, where model providers are detected and proxied so that

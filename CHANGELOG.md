@@ -1,5 +1,19 @@
 # Changelog — comms-mcp
 
+## v0.9.1 — console gap fills (paths, hub, allowlists, accents)
+
+- **Fix**: frontend called `GET/POST /api/v1/...` against an axios baseURL
+  that already includes `/api`, so Settings channels/pairing/Teams auth,
+  Outbox retry, Chat skill and the service pages 404d. All calls now use the
+  single-`/api` form; verified by grep, no double prefix remains.
+- **Allowlists**: `GET /api/v1/allowlists` returns every channel's send
+  allowlist (no secrets); the Allowlist page shows one card per channel.
+- **Dashboard hub**: Services section with one status card per channel
+  (configured dot, detail, allowlist count, deep link); Test-send is
+  channel-aware via the per-channel send endpoint.
+- **Accents**: per-channel color theming (Telegram sky, WhatsApp green,
+  Slack violet, Teams blue, Signal rose) on service pages and hub cards.
+
 ## v0.9.0 — per-service console pages + per-channel REST
 
 - **Service pages**: the console has one page per channel (`/telegram`,
