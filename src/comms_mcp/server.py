@@ -233,6 +233,188 @@ async def api_inbound(chat_id: str = "", limit: int = 20):
     return {"messages": store.list_inbound(chat_id=chat_id, limit=limit)}
 
 
+_VALID_CHANNELS = ("telegram", "whatsapp", "slack", "teams", "signal")
+
+
+@app.get("/api/v1/channel/{channel}/threads")
+async def api_channel_threads(channel: str):
+    """Per-service threads (Service page thread picker).
+
+    Mirrors comms_ops list_threads: live channel list when the adapter
+    supports it, else the configured allowlist. Never returns secrets.
+    """
+    from .adapters import signal, slack, teams, telegram, whatsapp
+    from .adapters.telegram import chat_allowlist as tg_allow
+
+    if channel not in _VALID_CHANNELS:
+        return JSONResponse(
+            {"success": False, "error": f"unknown channel {channel}"}, status_code=404
+        )
+    if channel == "whatsapp":
+        return {
+            "success": True,
+            "channel": channel,
+            "threads": whatsapp.allow_numbers(),
+            "source": "allowlist",
+        }
+    if channel == "signal":
+        return {
+            "success": True,
+            "channel": channel,
+            "threads": signal.allow_recipients(),
+            "source": "allowlist",
+        }
+    if channel == "slack":
+        live = await slack.list_channels()
+        if live.get("success"):
+            return {
+                "success": True,
+                "channel": channel,
+                "threads": live.get("channels"),
+                "allowlist": live.get("allowlist"),
+                "source": "live",
+            }
+        return {
+            "success": True,
+            "channel": channel,
+            "threads": live.get("allowlist", slack.allow_channels()),
+            "source": "allowlist",
+            "warning": live.get("error"),
+        }
+    if channel == "teams":
+        live = await teams.list_chats()
+        teams_extra: dict[str, Any] = {}
+        try:
+            tlist = await teams.list_teams_with_channels()
+            if tlist.get("success"):
+                teams_extra["teams"] = tlist.get("teams")
+        except Exception as exc:
+            teams_extra["teams_warning"] = str(exc)
+        if live.get("success"):
+            return {
+                "success": True,
+                "channel": channel,
+                "threads": live.get("chats"),
+                "allowlist": live.get("allowlist"),
+                "source": "live",
+                **teams_extra,
+            }
+        return {
+            "success": True,
+            "channel": channel,
+            "threads": teams.allow_list(),
+            "source": "allowlist",
+            "warning": live.get("error"),
+            **teams_extra,
+        }
+    # telegram: enrich allowlist ids with chat titles (best-effort).
+    enriched = []
+    for cid in tg_allow():
+        info = await telegram.get_chat(cid)
+        enriched.append(
+            {"id": cid, "title": info.get("title", cid) if info.get("success") else cid}
+        )
+    return {"success": True, "channel": channel, "threads": enriched, "source": "allowlist"}
+
+
+@app.get("/api/v1/channel/{channel}/history")
+async def api_channel_history(channel: str, chat_id: str = "", limit: int = 20):
+    """Per-service message history (Service page thread view).
+
+    Live channel history when the adapter supports it (slack/teams);
+    otherwise the local sanitized inbound store filtered to the channel.
+    chat_id is required for live backends, optional for the local store.
+    """
+    from .adapters import signal, slack, teams, telegram
+
+    if channel not in _VALID_CHANNELS:
+        return JSONResponse(
+            {"success": False, "error": f"unknown channel {channel}"}, status_code=404
+        )
+    limit = max(1, min(int(limit or 20), 100))
+    if channel == "slack" and chat_id:
+        live = await slack.channel_history(chat_id, limit=limit)
+        if live.get("success"):
+            return {
+                "success": True,
+                "channel": channel,
+                "messages": live.get("messages"),
+                "source": "live",
+            }
+        return JSONResponse(
+            {"success": False, "error": str(live.get("error", "history failed"))},
+            status_code=502,
+        )
+    if channel == "teams" and chat_id:
+        from .mcp.tools.comms import _teams_route
+
+        kind, target = await _teams_route(chat_id)
+        if kind == "channel":
+            live = await teams.channel_history(target, limit=limit)
+        else:
+            live = await teams.chat_messages(target, limit=limit)
+        if live.get("success"):
+            return {
+                "success": True,
+                "channel": channel,
+                "messages": live.get("messages"),
+                "source": "live",
+            }
+        return JSONResponse(
+            {"success": False, "error": str(live.get("error", "history failed"))},
+            status_code=502,
+        )
+    if channel == "telegram" and not chat_id:
+        await telegram.poll_updates()
+    if channel == "signal" and not chat_id:
+        await signal.poll_receive()
+    messages = [
+        m for m in store.list_inbound(chat_id=chat_id, limit=200) if m["channel"] == channel
+    ][:limit]
+    return {"success": True, "channel": channel, "messages": messages, "source": "local"}
+
+
+@app.post("/api/v1/channel/{channel}/send")
+async def api_channel_send(channel: str, request: Request):
+    """Per-service send (Service page send box).
+
+    Body: {"chat_id": "...", "text": "...", "thread_ts": optional,
+    "parse_mode": optional (telegram HTML only)}. Goes through the outbox
+    (_do_send) so delivery is logged; the per-adapter allowlist gates it.
+    """
+    from .mcp.tools.comms import _do_send
+
+    if channel not in _VALID_CHANNELS:
+        return JSONResponse(
+            {"success": False, "error": f"unknown channel {channel}"}, status_code=404
+        )
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"success": False, "error": "invalid JSON"}, status_code=400)
+    chat_id = str(body.get("chat_id", ""))
+    text = str(body.get("text", ""))
+    thread_ts = body.get("thread_ts")
+    parse_mode = body.get("parse_mode")
+    if not chat_id or not text.strip():
+        return JSONResponse(
+            {"success": False, "error": "chat_id and text required"}, status_code=400
+        )
+    try:
+        result = await _do_send(
+            channel,
+            chat_id,
+            text,
+            thread_ts=str(thread_ts) if thread_ts is not None else None,
+            parse_mode=str(parse_mode) if parse_mode is not None else None,
+        )
+    except Exception as exc:
+        return JSONResponse({"success": False, "error": str(exc)}, status_code=502)
+    if result.get("success"):
+        return result
+    return JSONResponse(result, status_code=502)
+
+
 @app.post("/api/v1/outbox/retry")
 async def api_outbox_retry(request: Request):
     """Retry failed outbox rows (Outbox page button).
@@ -782,6 +964,9 @@ async def api_capabilities():
             "GET /api/v1/inbound",
             "GET /api/v1/status",
             "GET /api/v1/channels",
+            "GET /api/v1/channel/{channel}/threads",
+            "GET /api/v1/channel/{channel}/history",
+            "POST /api/v1/channel/{channel}/send",
             "POST /api/v1/config",
             "POST /api/v1/teams/auth",
             "GET /api/v1/whatsapp/qr",
