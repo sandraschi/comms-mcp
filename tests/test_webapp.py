@@ -288,3 +288,73 @@ async def test_whatsapp_qr_never_returns_raw_qr(monkeypatch):
     assert "SECRET-QR" not in blob
     assert result["pairing_code"] == "111-222"
     assert result["qr_present"] is True
+
+
+@pytest.mark.asyncio
+async def test_channel_threads_rejects_unknown():
+    result = await server.api_channel_threads("irc")
+    assert result.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_channel_threads_telegram_enriches_titles(monkeypatch):
+    from comms_mcp.adapters import telegram as tg
+
+    async def fake_get_chat(chat_id):
+        return {"success": True, "title": "Family"}
+
+    monkeypatch.setattr(tg, "get_me", lambda: None)  # not used here
+    monkeypatch.setattr(tg, "get_chat", fake_get_chat)
+    monkeypatch.setattr(tg, "chat_allowlist", lambda: ["111"])
+    result = await server.api_channel_threads("telegram")
+    assert result["success"] is True
+    assert result["threads"] == [{"id": "111", "title": "Family"}]
+
+
+@pytest.mark.asyncio
+async def test_channel_history_rejects_unknown():
+    result = await server.api_channel_history("irc")
+    assert result.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_channel_history_slack_live(monkeypatch):
+    from comms_mcp.adapters import slack as sl
+
+    async def fake_history(channel, limit=20):
+        return {"success": True, "messages": [{"ts": "1", "text": "hi"}]}
+
+    monkeypatch.setattr(sl, "channel_history", fake_history)
+    result = await server.api_channel_history("slack", chat_id="C123", limit=5)
+    assert result["success"] is True
+    assert result["source"] == "live"
+    assert result["messages"] == [{"ts": "1", "text": "hi"}]
+
+
+@pytest.mark.asyncio
+async def test_channel_send_rejects_unknown():
+    result = await server.api_channel_send("irc", _JsonRequest({}))
+    assert result.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_channel_send_requires_chat_and_text():
+    result = await server.api_channel_send("telegram", _JsonRequest({"chat_id": "", "text": ""}))
+    assert result.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_channel_send_delegates_to_outbox(tmp_path, monkeypatch):
+    import comms_mcp.mcp.tools.comms as comms_mod
+
+    _use_outbox_db(tmp_path, monkeypatch)
+
+    async def fake_send(channel, chat_id, text, thread_ts=None, parse_mode=None):
+        assert (channel, chat_id, text) == ("signal", "+15550001111", "ping")
+        return {"success": True, "message": "sent", "outbox_id": 99}
+
+    monkeypatch.setattr(comms_mod, "_do_send", fake_send)
+    result = await server.api_channel_send(
+        "signal", _JsonRequest({"chat_id": "+15550001111", "text": "ping"})
+    )
+    assert result["success"] is True
