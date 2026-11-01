@@ -208,7 +208,10 @@ export default function Help() {
                         reads, and onboards it.
                     </p>
                     <ul className="list-disc space-y-1 pl-5">
-                        <li>Dashboard — KPIs, test send, onboarding cue.</li>
+                        <li>
+                            Dashboard — KPIs, Services hub, channel-aware test
+                            send, onboarding cue.
+                        </li>
                         <li>
                             Telegram / WhatsApp / Slack / Teams / Signal —
                             per-service status, threads, history, send, and

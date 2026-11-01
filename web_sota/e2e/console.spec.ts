@@ -51,4 +51,26 @@ test.describe("comms console nav walk", () => {
         await expect(page.getByTestId("outbox-search")).toBeVisible();
         await expect(page.getByTestId("outbox-count")).toBeVisible();
     });
+
+    test("dashboard shows service cards + channel-aware test send", async ({
+        page,
+    }) => {
+        await page.goto("/");
+        await expect(page.getByTestId("services-section")).toBeVisible();
+        for (const c of ["telegram", "whatsapp", "slack", "teams", "signal"]) {
+            await expect(
+                page.getByTestId(`service-card-${c}`),
+            ).toBeVisible();
+        }
+        await expect(page.getByTestId("test-channel")).toBeVisible();
+    });
+
+    test("allowlist shows one card per channel", async ({ page }) => {
+        await page.goto("/allowlist");
+        for (const c of ["telegram", "whatsapp", "slack", "teams", "signal"]) {
+            await expect(
+                page.getByTestId(`allowlist-channel-${c}`),
+            ).toBeVisible();
+        }
+    });
 });

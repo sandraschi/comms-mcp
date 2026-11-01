@@ -46,7 +46,7 @@ export default function Outbox() {
         setRetrying(true);
         setRetryNote(null);
         try {
-            const r = await api.post("/api/v1/outbox/retry", {});
+            const r = await api.post("/v1/outbox/retry", {});
             const n = r.data.retried ?? 0;
             setRetryNote(
                 n > 0

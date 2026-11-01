@@ -120,9 +120,9 @@ export default function ChannelPage({ channel }: { channel: string }) {
         setError(null);
         try {
             const [ch, th, ob] = await Promise.all([
-                api.get("/api/v1/channels"),
-                api.get(`/api/v1/channel/${meta.id}/threads`),
-                api.get("/api/v1/outbox", { params: { limit: 200 } }),
+                api.get("/v1/channels"),
+                api.get(`/v1/channel/${meta.id}/threads`),
+                api.get("/v1/outbox", { params: { limit: 200 } }),
             ]);
             const list = (ch.data.channels ?? []) as ChannelStatus[];
             setStatus(list.find((c) => c.id === meta.id) ?? null);
@@ -159,7 +159,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
             }
             setHistoryError(null);
             try {
-                const r = await api.get(`/api/v1/channel/${meta.id}/history`, {
+                const r = await api.get(`/v1/channel/${meta.id}/history`, {
                     params: { chat_id: target, limit: 30 },
                 });
                 setHistory(
@@ -193,7 +193,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
                 body.thread_ts = threadTs.trim();
             if (meta.supportsParseMode && parseMode)
                 body.parse_mode = parseMode;
-            const r = await api.post(`/api/v1/channel/${meta.id}/send`, body);
+            const r = await api.post(`/v1/channel/${meta.id}/send`, body);
             setResult(`sent (outbox #${r.data.outbox_id ?? "?"})`);
             setText("");
             await loadAll();
@@ -215,8 +215,10 @@ export default function ChannelPage({ channel }: { channel: string }) {
 
     return (
         <div className="space-y-6" data-testid={`${meta.id}-page`}>
-            <div>
-                <h1 className="text-2xl font-bold">{meta.label}</h1>
+            <div className={`border-t-2 ${meta.accent.topEdge} pt-4`}>
+                <h1 className={`text-2xl font-bold ${meta.accent.text}`}>
+                    {meta.label}
+                </h1>
                 <p className="mt-1 text-sm text-zinc-300">{meta.tagline}</p>
                 <p className="mt-1 text-sm text-zinc-400">{meta.hint}</p>
             </div>
@@ -238,7 +240,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
             {status && (
                 <div
                     data-testid={`${meta.id}-status`}
-                    className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5"
+                    className={`rounded-xl border border-zinc-800 border-t-2 ${meta.accent.topEdge} bg-zinc-900/40 p-5`}
                 >
                     <div className="flex items-center gap-2 text-sm">
                         <span
@@ -285,7 +287,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
                         ))}
                         <Link
                             to="/help"
-                            className="ml-auto text-amber-300 underline"
+                            className={`ml-auto ${meta.accent.text} underline`}
                         >
                             Setup steps
                         </Link>
@@ -320,10 +322,10 @@ export default function ChannelPage({ channel }: { channel: string }) {
                                     type="button"
                                     onClick={() => pick(id)}
                                     data-testid={`${meta.id}-thread-${i}`}
-                                    className={`block w-full rounded-lg px-3 py-1.5 text-left font-mono text-sm ${
+                                    className={`block w-full rounded-lg border border-transparent px-3 py-1.5 text-left font-mono text-sm ${
                                         selected === id
-                                            ? "bg-amber-500/15 text-amber-200"
-                                            : "text-zinc-300 hover:bg-zinc-800/60"
+                                            ? `${meta.accent.badge} border-current`
+                                            : `text-zinc-300 hover:bg-zinc-800/60 ${meta.accent.hoverBorder}`
                                     }`}
                                 >
                                     {threadLabel(t)}
@@ -333,7 +335,9 @@ export default function ChannelPage({ channel }: { channel: string }) {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+                <div
+                    className={`rounded-xl border border-zinc-800 border-t-2 ${meta.accent.topEdge} bg-zinc-900/40 p-5`}
+                >
                     <h2 className="text-sm font-semibold text-zinc-100">
                         Send via {meta.label}
                     </h2>
@@ -343,7 +347,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
                             onChange={(e) => setChatId(e.target.value)}
                             placeholder={meta.sendPlaceholder}
                             data-testid={`${meta.id}-send-chat-id`}
-                            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 outline-none focus:border-amber-500/50"
+                            className={`w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 outline-none ${meta.accent.inputFocus}`}
                         />
                         <textarea
                             value={text}
@@ -351,7 +355,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
                             rows={3}
                             placeholder="message text"
                             data-testid={`${meta.id}-send-text`}
-                            className="w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-amber-500/50"
+                            className={`w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none ${meta.accent.inputFocus}`}
                         />
                         {meta.supportsThreadTs && (
                             <input
@@ -359,7 +363,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
                                 onChange={(e) => setThreadTs(e.target.value)}
                                 placeholder={meta.threadLabel}
                                 data-testid={`${meta.id}-send-thread-ts`}
-                                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 outline-none focus:border-amber-500/50"
+                                className={`w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 outline-none ${meta.accent.inputFocus}`}
                             />
                         )}
                         {meta.supportsParseMode && (
@@ -381,7 +385,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
                                     sending || !chatId.trim() || !text.trim()
                                 }
                                 data-testid={`${meta.id}-send`}
-                                className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 disabled:opacity-40"
+                                className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-40 ${meta.accent.button}`}
                             >
                                 {sending
                                     ? "Sending…"
@@ -402,7 +406,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
 
             <div
                 data-testid={`${meta.id}-history`}
-                className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5"
+                className={`rounded-xl border border-zinc-800 border-t-2 ${meta.accent.topEdge} bg-zinc-900/40 p-5`}
             >
                 <h2 className="text-sm font-semibold text-zinc-100">
                     {selected
@@ -439,7 +443,7 @@ export default function ChannelPage({ channel }: { channel: string }) {
 
             <div
                 data-testid={`${meta.id}-outbox`}
-                className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5"
+                className={`rounded-xl border border-zinc-800 border-t-2 ${meta.accent.topEdge} bg-zinc-900/40 p-5`}
             >
                 <h2 className="text-sm font-semibold text-zinc-100">
                     {meta.label} outbox ({outbox.length})

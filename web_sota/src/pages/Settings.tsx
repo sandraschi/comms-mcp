@@ -99,7 +99,7 @@ export default function Settings() {
     const sidecarAction = async (base: string, action: "start" | "stop") => {
         setSidecarBusy(true);
         try {
-            await api.post(`/api/v1/${base}/sidecar`, { action });
+            await api.post(`/v1/${base}/sidecar`, { action });
             if (action === "start") {
                 setWatching(true);
             } else {
@@ -119,7 +119,7 @@ export default function Settings() {
         api.get("/health")
             .then((r) => setHealth(`${r.data.status} · v${r.data.version}`))
             .catch(() => setHealth("unreachable"));
-        api.get("/api/v1/channels")
+        api.get("/v1/channels")
             .then((r) => {
                 const list = (r.data.channels ?? []).map((c: ChannelState) => ({
                     ...c,
@@ -137,7 +137,7 @@ export default function Settings() {
 
     const reloadChannels = async () => {
         try {
-            const r = await api.get("/api/v1/channels");
+            const r = await api.get("/v1/channels");
             const list = (r.data.channels ?? []).map((c: ChannelState) => ({
                 ...c,
                 keys: Array.isArray(c.keys) ? c.keys : [],
@@ -161,7 +161,7 @@ export default function Settings() {
         }
         setSaving(c.id);
         try {
-            const r = await api.post("/api/v1/config", { values });
+            const r = await api.post("/v1/config", { values });
             setNote(
                 `Saved ${c.label}: ${(r.data.applied ?? []).join(", ")} (live, no restart)`,
             );
@@ -187,7 +187,7 @@ export default function Settings() {
     const teamsAuthAction = async (action: string) => {
         setTeamsBusy(true);
         try {
-            const r = await api.post("/api/v1/teams/auth", { action });
+            const r = await api.post("/v1/teams/auth", { action });
             setTeamsAuth(r.data);
             await reloadChannels();
         } catch {
@@ -199,7 +199,7 @@ export default function Settings() {
     const showSignalQr = async () => {
         setSignalQrBusy(true);
         try {
-            const r = await api.get("/api/v1/signal/qr");
+            const r = await api.get("/v1/signal/qr");
             setSignalQr(r.data);
         } catch {
             setSignalQr({ success: "false", error: "sidecar unreachable" });
@@ -214,7 +214,7 @@ export default function Settings() {
         }
         setRegBusy(true);
         try {
-            const r = await api.post("/api/v1/signal/register", {
+            const r = await api.post("/v1/signal/register", {
                 number: regNumber.trim(),
                 voice: regVoice,
             });
@@ -232,7 +232,7 @@ export default function Settings() {
     const signalVerify = async () => {
         setRegBusy(true);
         try {
-            const r = await api.post("/api/v1/signal/verify", {
+            const r = await api.post("/v1/signal/verify", {
                 number: regNumber.trim(),
                 token: regToken.trim(),
                 pin: regPin.trim(),
@@ -252,7 +252,7 @@ export default function Settings() {
     const showPairing = async () => {
         setPairingBusy(true);
         try {
-            const r = await api.get("/api/v1/whatsapp/qr");
+            const r = await api.get("/v1/whatsapp/qr");
             setPairing(r.data);
         } catch {
             setPairing({ success: "false", error: "sidecar unreachable" });

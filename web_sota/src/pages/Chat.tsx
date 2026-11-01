@@ -118,7 +118,7 @@ export default function Chat() {
             .catch(() => {
                 /* keep the built-in fallback prompt */
             });
-        api.get("/api/skills")
+        api.get("/skills")
             .then((r) => {
                 const first = r.data?.skills?.[0]?.name;
                 if (first) setSkillName(String(first));

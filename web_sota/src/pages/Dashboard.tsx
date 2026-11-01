@@ -1,8 +1,9 @@
 import axios from "axios";
 import { Activity, Inbox, RefreshCw, Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, useStatus } from "../App";
+import { CHANNELS } from "./channels/channelConfig";
 
 function sendError(e: unknown): string {
     if (axios.isAxiosError(e)) {
@@ -14,18 +15,46 @@ function sendError(e: unknown): string {
 
 export default function Dashboard() {
     const { status, refresh } = useStatus();
+    const [channel, setChannel] = useState("telegram");
     const [chatId, setChatId] = useState("");
     const [text, setText] = useState("");
     const [sending, setSending] = useState(false);
     const [result, setResult] = useState<string | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [services, setServices] = useState<
+        Array<{
+            id: string;
+            label: string;
+            configured: boolean;
+            detail: string;
+            allowlist_count: number;
+        }>
+    >([]);
+
+    const loadServices = async () => {
+        try {
+            const r = await api.get("/v1/channels");
+            setServices(r.data.channels ?? []);
+        } catch {
+            setServices([]);
+        }
+    };
+
+    useEffect(() => {
+        void loadServices();
+    }, []);
 
     const testSend = async () => {
         setSending(true);
         setResult(null);
         try {
-            const r = await api.post("/v1/send", { chat_id: chatId, text });
-            setResult(`sent (outbox #${r.data.outbox_id})`);
+            const r = await api.post(`/v1/channel/${channel}/send`, {
+                chat_id: chatId,
+                text,
+            });
+            setResult(
+                `sent via ${channel} (outbox #${r.data.outbox_id ?? "?"})`,
+            );
             setLoadError(null);
         } catch (e: unknown) {
             setResult(`error: ${sendError(e)}`);
@@ -33,6 +62,7 @@ export default function Dashboard() {
         setSending(false);
         try {
             await refresh();
+            await loadServices();
         } catch (e: unknown) {
             setLoadError(sendError(e));
         }
@@ -41,6 +71,7 @@ export default function Dashboard() {
     const reload = async () => {
         try {
             await refresh();
+            await loadServices();
             setLoadError(null);
         } catch (e: unknown) {
             setLoadError(sendError(e));
@@ -76,8 +107,9 @@ export default function Dashboard() {
                 </h1>
                 <p className="mt-1 max-w-2xl text-sm text-zinc-300">
                     Send and read Telegram, WhatsApp, Slack, Teams, and Signal
-                    from one place. Sends are allowlist-gated server-side;
-                    inbound is sanitized and retained{" "}
+                    from one place. Each service has its own page below with
+                    threads, history and send. Sends are allowlist-gated
+                    server-side; inbound is sanitized and retained{" "}
                     {status?.retention_days ?? 7} days. Wire a channel in
                     Settings, or open Help for per-channel setup.
                 </p>
@@ -179,15 +211,70 @@ export default function Dashboard() {
                 </div>
             </div>
 
+            <div data-testid="services-section">
+                <h2 className="text-lg font-semibold">Services</h2>
+                <p className="mt-1 text-sm text-zinc-300">
+                    One page per channel — status, threads, history and send.
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    {CHANNELS.map((c) => {
+                        const s = services.find((x) => x.id === c.id);
+                        const ok = s?.configured ?? false;
+                        return (
+                            <Link
+                                key={c.id}
+                                to={`/${c.id}`}
+                                data-testid={`service-card-${c.id}`}
+                                className={`rounded-xl border border-zinc-800 border-t-2 bg-zinc-900/40 p-4 transition-colors hover:bg-zinc-900/70 ${c.accent.topEdge}`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        data-testid={`service-dot-${c.id}`}
+                                        className={`h-2 w-2 rounded-full ${ok ? "bg-green-500" : "bg-red-500"}`}
+                                    />
+                                    <span
+                                        className={`text-sm font-semibold ${c.accent.text}`}
+                                    >
+                                        {c.label}
+                                    </span>
+                                </div>
+                                <div className="mt-1.5 line-clamp-2 min-h-10 text-sm text-zinc-400">
+                                    {s?.detail ?? c.tagline}
+                                </div>
+                                <div className="mt-2 text-sm text-zinc-300">
+                                    allowlist: {s?.allowlist_count ?? "…"}
+                                </div>
+                            </Link>
+                        );
+                    })}
+                </div>
+            </div>
+
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-200">
                     <Send className="h-4 w-4 text-amber-400" /> Test send
                 </h2>
                 <div className="space-y-3">
+                    <select
+                        value={channel}
+                        onChange={(e) => setChannel(e.target.value)}
+                        data-testid="test-channel"
+                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-amber-500/50"
+                    >
+                        {CHANNELS.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.label}
+                            </option>
+                        ))}
+                    </select>
                     <input
                         value={chatId}
                         onChange={(e) => setChatId(e.target.value)}
-                        placeholder="chat id (must be allowlisted)"
+                        placeholder={
+                            CHANNELS.find((c) => c.id === channel)
+                                ?.sendPlaceholder ??
+                            "chat id (must be allowlisted)"
+                        }
                         data-testid="test-chat-id"
                         className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-amber-500/50"
                     />
