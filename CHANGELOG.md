@@ -1,5 +1,20 @@
 # Changelog — comms-mcp
 
+## v0.9.0 — per-service console pages + per-channel REST
+
+- **Service pages**: the console has one page per channel (`/telegram`,
+  `/whatsapp`, `/slack`, `/teams`, `/signal`) — status, thread picker,
+  history, send box (thread replies + Telegram HTML where supported), and a
+  per-channel outbox slice. Pairing/auth banners deep-link to Settings.
+- **Per-channel REST** backing the pages: `GET
+  /api/v1/channel/{channel}/threads`, `GET
+  /api/v1/channel/{channel}/history?chat_id=&limit=`, `POST
+  /api/v1/channel/{channel}/send` (`chat_id`, `text`, optional `thread_ts` /
+  `parse_mode`); sends go through the outbox with the per-adapter allowlist
+  gate. Listed in `GET /api/capabilities`.
+- **Fix**: console production base URL pointed at the wrong port (11238);
+  now 11205, the backend that serves it.
+
 ## v0.8.0 — gap fills (auto-resurrect, outbox retry, Teams channels)
 
 - **Sidecar auto-resurrect on boot** (`COMMS_SIDECAR_AUTOSTART`, default on):

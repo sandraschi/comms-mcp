@@ -1,9 +1,10 @@
 # comms-mcp
 
 Unified fleet comms gateway: one `comms_ops` tool sends and reads Telegram,
-WhatsApp (baileys sidecar), Slack (Socket Mode) and Microsoft Teams (Graph
-device flow). Allowlist-gated send, sanitized inbound with 7-day retention,
-SQLite outbox, local web console. Local-first; no cloud dependency.
+WhatsApp (baileys sidecar), Slack (Socket Mode), Microsoft Teams (Graph
+device flow) and Signal (Docker bridge). Allowlist-gated send, sanitized
+inbound with 7-day retention, SQLite outbox, local web console with one page
+per service. Local-first; no cloud dependency.
 
 - Full docs: [llms-full.txt](llms-full.txt)
 - Repo: https://github.com/sandraschi/comms-mcp

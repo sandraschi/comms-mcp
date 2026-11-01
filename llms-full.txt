@@ -1,8 +1,11 @@
-# comms-mcp — full LLM reference (v0.4.0)
+# comms-mcp — full LLM reference (v0.9.0)
 
 Unified fleet comms gateway. One portmanteau tool `comms_ops` with operations
-send / read_recent / list_threads / status / auth / help, plus `comms_shutdown`,
+send / read_recent / list_threads / status / auth / help / history / search /
+react / edit / delete, plus `comms_shutdown`,
 resource `comms://status`, prompt `comms_send_briefing`, skill `skill://comms`.
+Web console has one page per service (/telegram, /whatsapp, /slack, /teams,
+/signal) backed by GET|POST /api/v1/channel/{channel}/{threads,history,send}.
 
 ## Install
 
@@ -12,7 +15,7 @@ just serve  (or uv run python -m comms_mcp; MCP_PORT=11205 -> HTTP daemon)
 
 ## Tools
 
-comms_ops(operation="send", channel="telegram|whatsapp|slack|teams", chat_id="<id>", text="<body>")
+comms_ops(operation="send", channel="telegram|whatsapp|slack|teams|signal", chat_id="<id>", text="<body>")
   - allowlist-gated per channel; returns {success, message, outbox_id, message_id|ts}
 comms_ops(operation="read_recent", channel="telegram")
   - polls getUpdates, sanitizes inbound, returns recent messages
@@ -48,6 +51,10 @@ Dual transport per SOTA_REQUIREMENTS 2.3.
 - GET /api/v1/outbox?status=&limit= — delivery log
 - GET /api/v1/inbound?chat_id=&limit= — recent inbound
 - GET /api/v1/status — bot + allowlist + stats
+- GET /api/v1/channels — per-channel setup state (no secrets)
+- GET /api/v1/channel/{channel}/threads — thread picker (live list or allowlist)
+- GET /api/v1/channel/{channel}/history?chat_id=&limit= — live (slack/teams) or local store
+- POST /api/v1/channel/{channel}/send — {chat_id, text, thread_ts?, parse_mode?}, allowlist-gated
 - POST /api/v1/send — {chat_id, text}, allowlist-gated
 - POST /api/v1/inbound/wa — wa-sidecar webhook (X-Comms-Secret when set)
 - POST /api/shutdown — orderly exit (NSSM-safe bounce)
