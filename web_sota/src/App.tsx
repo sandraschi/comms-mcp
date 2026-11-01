@@ -2,20 +2,25 @@ import axios from "axios";
 import {
     BookOpen,
     Bot,
+    Hash,
     HelpCircle,
     Inbox as InboxIcon,
     LayoutDashboard,
+    MessageCircle,
     ScrollText,
     Send,
     Settings2,
     Shield,
+    Users,
     Wrench,
+    Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { apiUrl } from "./lib/api";
 import Allowlist from "./pages/Allowlist";
 import Chat from "./pages/Chat";
+import ChannelPage from "./pages/channels/ChannelPage";
 import Dashboard from "./pages/Dashboard";
 import Help from "./pages/Help";
 import Inbox from "./pages/Inbox";
@@ -73,6 +78,11 @@ export const useStatus = () => {
 
 const NAV = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/telegram", label: "Telegram", icon: Send },
+    { to: "/whatsapp", label: "WhatsApp", icon: MessageCircle },
+    { to: "/slack", label: "Slack", icon: Hash },
+    { to: "/teams", label: "Teams", icon: Users },
+    { to: "/signal", label: "Signal", icon: Zap },
     { to: "/inbox", label: "Inbox", icon: InboxIcon },
     { to: "/outbox", label: "Outbox", icon: Send },
     { to: "/chat", label: "Chat", icon: Bot },
@@ -135,6 +145,26 @@ export default function App() {
             <main className="flex-1 p-8">
                 <Routes>
                     <Route path="/" element={<Dashboard />} />
+                    <Route
+                        path="/telegram"
+                        element={<ChannelPage channel="telegram" />}
+                    />
+                    <Route
+                        path="/whatsapp"
+                        element={<ChannelPage channel="whatsapp" />}
+                    />
+                    <Route
+                        path="/slack"
+                        element={<ChannelPage channel="slack" />}
+                    />
+                    <Route
+                        path="/teams"
+                        element={<ChannelPage channel="teams" />}
+                    />
+                    <Route
+                        path="/signal"
+                        element={<ChannelPage channel="signal" />}
+                    />
                     <Route path="/inbox" element={<Inbox />} />
                     <Route path="/outbox" element={<Outbox />} />
                     <Route path="/chat" element={<Chat />} />

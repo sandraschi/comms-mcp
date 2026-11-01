@@ -209,6 +209,11 @@ export default function Help() {
                     </p>
                     <ul className="list-disc space-y-1 pl-5">
                         <li>Dashboard — KPIs, test send, onboarding cue.</li>
+                        <li>
+                            Telegram / WhatsApp / Slack / Teams / Signal —
+                            per-service status, threads, history, send, and
+                            outbox slice.
+                        </li>
                         <li>Inbox / Outbox — inbound store, send queue.</li>
                         <li>
                             Chat — skill-first LLM console (local or cloud).

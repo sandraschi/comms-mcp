@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES: Array<[string, string]> = [
     ["/", "dashboard"],
+    ["/telegram", "telegram-page"],
+    ["/whatsapp", "whatsapp-page"],
+    ["/slack", "slack-page"],
+    ["/teams", "teams-page"],
+    ["/signal", "signal-page"],
     ["/inbox", "inbox-page"],
     ["/outbox", "outbox-page"],
     ["/chat", "chat-page"],
