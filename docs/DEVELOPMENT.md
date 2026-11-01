@@ -36,6 +36,7 @@ just bootstrap  # uv sync --extra dev + pre-commit install + web bun install
 
 `GET /health` (also `/api/health`) · `GET /api/capabilities` ·
 `GET /api/skills` · `GET /api/v1/outbox|inbound|status` · `POST /api/v1/send` ·
+`GET /api/v1/channels` · `GET|POST /api/v1/channel/{channel}/{threads,history,send}` ·
 `POST /api/v1/inbound/wa` (X-Comms-Secret when COMMS_INBOUND_SECRET is set) ·
 `POST /api/shutdown` (200 now, os._exit after 500 ms — NSSM-safe bounce).
 

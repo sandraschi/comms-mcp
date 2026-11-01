@@ -34,7 +34,8 @@ Sanity: `http://127.0.0.1:11205/health` returns `{"status":"ok",...}` and
 3. Message the bot once, then `comms_ops(operation="read_recent")` — your chat
    id appears in the result. Add it to `COMMS_TELEGRAM_CHAT_IDS`, restart.
 4. Verify: `comms_ops(operation="status")` shows `configured: true`, or use the
-   console Test-send card on the Dashboard (:11204 or :11205).
+   console Test-send card on the Dashboard (:11204 or :11205) — or the
+   channel's own service page (`/telegram`) for threads, history and send.
 
 ### 2. WhatsApp (3 min, phone needed)
 
@@ -111,4 +112,5 @@ number you can afford to lose. NEVER your personal primary.
 
 1. `GET /health` → 200. 2. `comms_ops(operation="status")` per channel →
    `configured` matches what you set up. 3. Send one test message from the
-   console, then confirm it in `GET /api/v1/outbox?status=sent`.
+   channel's console service page (`/telegram`, `/whatsapp`, `/slack`,
+   `/teams`, `/signal`), then confirm it in `GET /api/v1/outbox?status=sent`.

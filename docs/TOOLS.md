@@ -1,6 +1,6 @@
 # Tools
 
-## comms_ops — unified comms portmanteau (v0.8.0, text only)
+## comms_ops — unified comms portmanteau (v0.9.0, text only)
 
 | operation | channels | Description |
 |---|---|---|
@@ -35,6 +35,10 @@
 - `GET /api/v1/outbox?status=&limit=` — delivery log
 - `POST /api/v1/outbox/retry` — resend failed rows (`{"id"?}`), old rows → `retried`
 - `GET /api/v1/inbound?chat_id=&limit=` — recent inbound
+- `GET /api/v1/channels` — per-channel setup state (no secrets)
+- `GET /api/v1/channel/{channel}/threads` — thread picker data (live list or allowlist)
+- `GET /api/v1/channel/{channel}/history?chat_id=&limit=` — live history (slack/teams) or channel-filtered local store
+- `POST /api/v1/channel/{channel}/send` — `{"chat_id", "text", "thread_ts"?, "parse_mode"?}`, via the outbox
 - `POST /api/shutdown` — orderly exit (NSSM-safe bounce)
 - `/mcp` — MCP streamable HTTP (`comms_ops`, `comms_shutdown`, `comms_show_status`)
 
