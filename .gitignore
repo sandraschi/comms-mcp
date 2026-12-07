@@ -26,3 +26,7 @@ web_sota/playwright-report/
 *.bak.*
 logs/
 !docs/assess-reports/
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
