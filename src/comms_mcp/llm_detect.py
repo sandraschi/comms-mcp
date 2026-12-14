@@ -33,7 +33,7 @@ TIERS: list[tuple[int, int, str, list[str]]] = [
 
 CLOUD_DEFAULTS = {
     "provider": "deepseek",
-    "model": "deepseek-v4-flash",
+    "model": "deepseek-flash",
     "base_url": "https://api.deepseek.com/v1",
     "cost_per_mtok": 0.15,
 }
