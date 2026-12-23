@@ -1,5 +1,14 @@
 # Changelog — comms-mcp
 
+## Unreleased
+
+- **Installed app port**: the Tauri app's backend is now 11286 (was 11238, which
+  the fleet registry gave to fleet-launcher-mcp). Registered as
+  `comms-mcp-native`. Installed copies keep 11238 until a new installer is built.
+- **Fix**: inside the Tauri window the console called the dev backend on 11205;
+  it now calls the app's own backend on 11286. The served dashboard still uses
+  11205.
+
 ## v0.9.1 — console gap fills (paths, hub, allowlists, accents)
 
 - **Fix**: frontend called `GET/POST /api/v1/...` against an axios baseURL
