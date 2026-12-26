@@ -2,6 +2,9 @@
 
 All settings via env (prefix `COMMS_`) or `.env`:
 
+The desktop app keeps its `.env`, tokens and database in
+`%LOCALAPPDATA%\com.sandraschi.comms-mcp`; a source checkout uses its own folder.
+
 | Var | Default | Purpose |
 |---|---|---|
 | `COMMS_TELEGRAM_BOT_TOKEN` | "" | Telegram bot token (@BotFather) |

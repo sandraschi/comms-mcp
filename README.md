@@ -20,17 +20,28 @@ Microsoft Teams, and Signal, with a local web console and a per-channel allowlis
 
 ## Quick Install
 
-Windows 10/11 - one command:
+### Desktop app (Windows 10/11)
 
-```powershell
-git clone https://github.com/sandraschi/comms-mcp
-cd comms-mcp
-.\start.bat
-```
+Download **`comms-mcp-0.9.2-setup.exe`** from the
+[latest release](https://github.com/sandraschi/comms-mcp/releases/latest) and run it.
+It installs the console and its backend for your user account (no admin rights, no
+Python, no Node). The installer is unsigned, so Windows SmartScreen may show a
+warning: choose **More info > Run anyway**.
 
-`start.bat` installs **uv** if needed, syncs dependencies, starts the server and
-opens the console. `start.bat -Check` tells you whether it will work here without
-installing anything. `stop.bat` stops it. Every method: [INSTALL.md](INSTALL.md).
+WhatsApp needs a Node sidecar and Signal a Docker container. Neither is in the
+installer; Telegram, Slack and Teams work without them.
+
+### Claude Desktop
+
+Download `comms-mcp-0.9.2.mcpb` from the same release and drag it onto the Claude
+Desktop window. It needs **uv** (`winget install astral-sh.uv`).
+
+### From source
+
+`start.bat` in a source checkout installs **uv** if needed, syncs dependencies,
+starts the server and opens the console. `start.bat -Check` tells you whether it
+will work here without installing anything. `stop.bat` stops it. Steps and every
+other method: [INSTALL.md](INSTALL.md).
 
 ## Let your AI install it
 
@@ -56,6 +67,7 @@ server and connects it to your AI app.
 | Port | Use |
 |---|---|
 | 11205 | Backend (FastAPI REST + FastMCP `/mcp`; serves the console) |
+| 11286 | Backend of the desktop app |
 | 11204 | Console dev server (Vite, optional) |
 | 11208 | WhatsApp baileys sidecar |
 | 18080 | Signal bridge (Docker) |

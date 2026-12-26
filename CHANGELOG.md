@@ -1,14 +1,27 @@
 # Changelog — comms-mcp
 
-## Unreleased
+## [0.9.2] - 2026-12-26
 
+First release with a Windows installer.
+
+- **Desktop app data**: settings, tokens, model keys and the message database are kept in
+  `%LOCALAPPDATA%\com.sandraschi.comms-mcp`. The packaged backend used to write settings to a temporary folder that
+  Windows deletes, so a saved token was gone at the next start.
+- **Desktop app skills**: the Skills page and the chat's skill prompt work in the installed app (the files were missing).
+- **First page after the start**: the console repeats its reads until the backend answers instead of staying empty.
+- **Desktop app start**: helper programs no longer flash windows, the app no longer asks for admin rights when its port
+  is busy, and start errors are written to the app's log.
+- `GET /api/v1/request-log`: count and the last 200 requests (method, path, status only), used by the installer test.
+- The packaged backend also works as an MCP server over stdio.
+- Claude Desktop bundle: the start command used a placeholder Claude Desktop does not replace, so the server did not start.
+- WhatsApp needs the Node sidecar from a source checkout; the installer does not contain it.
 - Closing the desktop app left its backend server running, and the next start used that old server, also after
   an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
   earlier run left behind. Dev servers and services on the port are not touched.
 
 - **Installed app port**: the Tauri app's backend is now 11286 (was 11238, which
   the fleet registry gave to fleet-launcher-mcp). Registered as
-  `comms-mcp-native`. Installed copies keep 11238 until a new installer is built.
+  `comms-mcp-native`. Copies installed from an older build keep 11238.
 - **Fix**: inside the Tauri window the console called the dev backend on 11205;
   it now calls the app's own backend on 11286. The served dashboard still uses
   11205.

@@ -30,6 +30,8 @@ just fix      # ruff check --fix + format
 just types    # pyright src/
 just ci       # gates-green: lint + format --check + types + tests (+ web typecheck)
 just bootstrap  # uv sync --extra dev + pre-commit install + web bun install
+just build-native  # Windows installer -> dist/comms-mcp-<version>-setup.exe
+just mcpb-pack     # Claude Desktop bundle
 ```
 
 ## Backend endpoints

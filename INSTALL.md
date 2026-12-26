@@ -19,7 +19,20 @@ through [winget](https://learn.microsoft.com/en-us/windows/package-manager/winge
 > After a winget install, **close and reopen your terminal** - the new PATH is not
 > picked up in place.
 
-## Easiest path - the one-click script
+## Desktop app (Windows installer)
+
+1. Download `comms-mcp-0.9.2-setup.exe` from the
+   [latest release](https://github.com/sandraschi/comms-mcp/releases/latest) and run it.
+   It is unsigned: if SmartScreen warns, choose **More info > Run anyway**.
+2. It installs for your user account (no admin) and needs no Python or Node. Start
+   **Comms MCP** from the Start menu.
+3. Open Settings -> Channels and enter a channel's credentials. They are stored in
+   `%LOCALAPPDATA%\com.sandraschi.comms-mcp`.
+
+The backend listens on `127.0.0.1:11286`, so it runs beside a source checkout (11205).
+WhatsApp needs the Node sidecar from a source checkout, Signal a Docker container.
+
+## Easiest path from source - the one-click script
 
 On Windows 10/11 this installs uv if needed, syncs dependencies, starts the server
 and opens the console:
@@ -34,17 +47,17 @@ cd comms-mcp
 - `.\start.bat -Yes -NoStart` - install only, no prompts (good for agents).
 - `.\stop.bat` - stop the server. `.\start.bat -Stop` does the same.
 
-No terminal at all? See Option A.
+No terminal at all? Use the desktop app below or Option A.
 
 ## Option A - Drag and Drop (Recommended)
 
 1. Go to [Releases](https://github.com/sandraschi/comms-mcp/releases/latest).
-2. Download `comms-mcp-v*.mcpb`.
+2. Download `comms-mcp-<version>.mcpb`.
 3. Open Claude Desktop and drag the file onto the window
    (*or* Settings -> MCP Servers -> Install from file).
 
-No Python, uv, git or Node required. Requires a published release; if there is no
-release yet, use the script path or Option C.
+Needs uv (see Prerequisites), which fetches Python; no git or Node. If a release has no bundle,
+use the script path or Option C.
 
 ## Option B - mcpb CLI
 
