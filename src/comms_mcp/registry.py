@@ -1,11 +1,9 @@
 """MCP registry - single FastMCP instance for the server."""
 
-from pathlib import Path
-
 from fastmcp import FastMCP
 from fastmcp.server.providers import SkillsDirectoryProvider
 
+from .config import bundle_root
+
 mcp = FastMCP("comms-mcp")
-mcp.add_provider(
-    SkillsDirectoryProvider(roots=[Path(__file__).resolve().parent.parent.parent / "skills"])
-)
+mcp.add_provider(SkillsDirectoryProvider(roots=[bundle_root() / "skills"]))

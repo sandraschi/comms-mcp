@@ -108,6 +108,7 @@ def detect_gpu() -> GpuInfo:
                 "--format=csv,noheader,nounits",
             ],
             capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=5,
         )

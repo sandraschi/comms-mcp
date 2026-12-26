@@ -20,11 +20,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
 from . import __version__
-from .config import chat_allowlist, get_settings
+from .config import bundle_root, chat_allowlist, data_root, get_settings
 from .llm import register_llm_routes
 from .mcp import context, tools  # noqa: F401  # imports register tools/resources
 from .outbox import sqlite as store
 from .registry import mcp  # noqa: F401  # re-exported for stdio entry
+from .request_log import RequestLogMiddleware, snapshot
 
 logging.basicConfig(level=logging.WARNING)
 log = logging.getLogger("comms_mcp")
@@ -209,6 +210,7 @@ class _McpBarePathMiddleware:
 
 
 app.add_middleware(_McpBarePathMiddleware)
+app.add_middleware(RequestLogMiddleware)
 
 
 @app.get("/health")
@@ -221,6 +223,12 @@ async def health():
         "channels": ["telegram", "whatsapp", "slack", "teams", "signal"],
         "stats": store.status_counts(),
     }
+
+
+@app.get("/api/v1/request-log")
+async def api_request_log():
+    """Requests this backend answered (method, path, status), for the installer smoke test."""
+    return snapshot()
 
 
 @app.get("/api/v1/outbox")
@@ -697,7 +705,7 @@ _ENV_FILE_OVERRIDE: Path | None = None
 def env_path() -> Path:
     if _ENV_FILE_OVERRIDE is not None:
         return _ENV_FILE_OVERRIDE
-    return Path(__file__).resolve().parent.parent.parent / ".env"
+    return data_root() / ".env"
 
 
 def apply_config(values: dict[str, Any]) -> dict[str, Any]:
@@ -1010,7 +1018,7 @@ async def api_capabilities():
 @app.get("/api/skills")
 async def api_skills():
     """Skill-first listing for agents (chat skill preprompt source)."""
-    skills_dir = Path(__file__).resolve().parent.parent.parent / "skills"
+    skills_dir = bundle_root() / "skills"
     items: list[dict[str, str]] = []
     if skills_dir.is_dir():
         for skill_file in sorted(skills_dir.glob("*/SKILL.md")):
@@ -1037,7 +1045,7 @@ async def api_logs(level: str = "", source: str = "", search: str = "", limit: i
 @app.get("/api/skills/{name}")
 async def api_skill_content(name: str):
     """Markdown body of one skill (Skill page render source)."""
-    skills_dir = Path(__file__).resolve().parent.parent.parent / "skills"
+    skills_dir = bundle_root() / "skills"
     skill_file = skills_dir / name / "SKILL.md"
     if not skill_file.is_file():
         return JSONResponse({"error": "unknown skill"}, status_code=404)

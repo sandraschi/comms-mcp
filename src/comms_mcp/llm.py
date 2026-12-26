@@ -25,7 +25,6 @@ import asyncio
 import json
 import logging
 import os
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -33,11 +32,11 @@ from fastapi import FastAPI, Request
 from starlette.responses import JSONResponse, StreamingResponse
 
 from . import llm_detect, llm_engine
+from .config import data_root
 
 logger = logging.getLogger("comms_mcp.llm")
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-_KEYS_PATH = _REPO_ROOT / "data" / "llm_keys.json"
+_KEYS_PATH = data_root() / "data" / "llm_keys.json"
 _PROBE_TIMEOUT = 3.0
 _CHAT_TIMEOUT = 300.0
 _NUM_CTX = 32768  # cap Ollama KV; long ctx offloads to CPU (INTEGRATION.md)

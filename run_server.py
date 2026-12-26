@@ -49,6 +49,17 @@ for _name in ("stdout", "stderr"):
 os.environ.setdefault("COMMS_MCP_TAURI", "1")
 
 from comms_mcp.__main__ import main  # noqa: E402
+from comms_mcp.config import data_root  # noqa: E402
+
+if getattr(sys, "frozen", False):
+    # .env and data/ are looked up in the working directory; make that the user's
+    # data folder, not the install folder (an uninstall removes it).
+    data_root().mkdir(parents=True, exist_ok=True)
+    os.chdir(data_root())
+    if os.environ.get("PORT"):
+        # The desktop shell passes PORT and calls exactly that port; a user-wide
+        # MCP_PORT must not win.
+        os.environ["MCP_PORT"] = os.environ["PORT"]
 
 if __name__ == "__main__":
     main()

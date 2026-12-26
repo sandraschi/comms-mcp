@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from ..config import get_settings
+from ..config import bundle_root, get_settings
 
 log = logging.getLogger("comms_mcp.whatsapp")
 
@@ -44,7 +44,7 @@ _sidecar_proc: Any = None
 
 
 def _sidecar_dir() -> Path:
-    return Path(__file__).resolve().parent.parent.parent.parent / "wa-sidecar"
+    return bundle_root() / "wa-sidecar"
 
 
 def sidecar_port() -> int:
@@ -138,6 +138,7 @@ def _run_sidecar() -> None:
                 ["npm", "install", "--no-audit", "--no-fund"],
                 cwd=str(workdir),
                 capture_output=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 text=True,
                 timeout=600,
             )
@@ -167,6 +168,7 @@ def _run_sidecar() -> None:
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except Exception as exc:
         _set_phase("failed", f"spawn failed: {exc}")

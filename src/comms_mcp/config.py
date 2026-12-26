@@ -2,9 +2,31 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_FROZEN = bool(getattr(sys, "frozen", False))
+_SOURCE_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def bundle_root() -> Path:
+    """Folder with the read-only files shipped next to the package (skills/, web_sota/)."""
+    return Path(getattr(sys, "_MEIPASS", _SOURCE_ROOT)) if _FROZEN else _SOURCE_ROOT
+
+
+def data_root() -> Path:
+    """Folder for .env, tokens and the database.
+
+    The desktop backend is a PyInstaller onefile exe: its own folder is a temp dir that is
+    deleted on exit, so it keeps user data in the app's data folder instead.
+    """
+    if not _FROZEN:
+        return _SOURCE_ROOT
+    base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    return base / "com.sandraschi.comms-mcp"
 
 
 class Settings(BaseSettings):

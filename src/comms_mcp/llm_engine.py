@@ -79,6 +79,7 @@ def gpu_vram() -> list[dict[str, Any]]:
                 "--format=csv,noheader,nounits",
             ],
             capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=10,
         )

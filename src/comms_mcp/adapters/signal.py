@@ -290,12 +290,14 @@ def stop_sidecar() -> dict[str, Any]:
         subprocess.run(
             ["docker", "stop", CONTAINER_NAME],
             capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=60,
         )
         subprocess.run(
             ["docker", "rm", CONTAINER_NAME],
             capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=60,
         )
@@ -314,6 +316,7 @@ def _run_sidecar() -> None:
         pull = subprocess.run(
             ["docker", "pull", IMAGE],
             capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=1200,
         )
@@ -327,7 +330,12 @@ def _run_sidecar() -> None:
     _set_phase("starting", "creating container, waiting for /v1/health")
     port = sidecar_port()
     try:
-        subprocess.run(["docker", "rm", "-f", CONTAINER_NAME], capture_output=True, timeout=60)
+        subprocess.run(
+            ["docker", "rm", "-f", CONTAINER_NAME],
+            capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            timeout=60,
+        )
         run = subprocess.run(
             [
                 "docker",
@@ -344,6 +352,7 @@ def _run_sidecar() -> None:
                 IMAGE,
             ],
             capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             text=True,
             timeout=120,
         )
