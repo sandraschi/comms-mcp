@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.2",
   "name": "comms-mcp",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Unified fleet comms gateway: Telegram, WhatsApp, Slack, Teams and Signal behind one comms_ops MCP tool. Allowlist-gated send, sanitized inbound, 7-day retention.",
   "author": { "name": "Sandra Schipal" },
   "server": {

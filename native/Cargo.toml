@@ -1,6 +1,6 @@
 [package]
 name = "comms-mcp-native"
-version = "0.9.2"
+version = "0.9.3"
 description = "Tauri desktop shell for the comms-mcp operator console"
 edition = "2021"
 
