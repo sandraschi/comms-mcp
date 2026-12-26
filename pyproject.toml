@@ -1,6 +1,6 @@
 [project]
 name = "comms-mcp"
-version = "0.8.0"
+version = "0.9.2"
 description = "Unified fleet text comms gateway - Telegram, WhatsApp baileys sidecar, Slack Socket Mode, Teams Graph. comms_ops portmanteau, allowlists, 7-day retention."
 requires-python = ">=3.11"
 dependencies = [
@@ -21,6 +21,7 @@ dev = [
     "ruff>=0.16.0,<0.17",
     "pyright>=1.1.411",
     "pytest-cov>=7.1.0",
+    "pyinstaller>=6",
 ]
 
 [project.scripts]
@@ -54,4 +55,6 @@ select = ["E", "F", "I", "N", "W", "UP", "T20"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["T20"]
 "scripts/**" = ["T20"]
+# Unchanged copy of the fleet template (mcp-central-docs/templates/tauri-native/scripts).
+"scripts/cua-smoke.py" = ["T20", "E501", "N806", "N818"]
 "mcpb/**" = ["T20"]

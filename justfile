@@ -38,3 +38,11 @@ cua-webapp-test: e2e
 
 mcpb-pack:
     powershell.exe -NoProfile -File scripts/mcpb-pack.ps1
+
+# Windows installer: frontend, frozen backend with smoke tests, Tauri NSIS bundle -> dist/
+build-native:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File native/build.ps1
+
+# Installs, tests and uninstalls the built installer on this PC (or a sandbox).
+cua-nsis-test:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/just/cua-nsis-test.ps1

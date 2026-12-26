@@ -1,0 +1,14 @@
+{
+  "product_name": "Comms MCP",
+  "install_dir": "%LOCALAPPDATA%\\Comms MCP",
+  "operator_exe": "comms-mcp-native.exe",
+  "backend_process_names": ["comms-mcp-native", "comms-mcp-backend"],
+  "backend_port": 11286,
+  "health_path": "/health",
+  "diagnostics_path": "/api/capabilities",
+  "feature_smoke_path": "/api/v1/status",
+  "window_title_re": "Comms MCP",
+  "nsis_glob": "native/target/release/bundle/nsis/Comms MCP_*_x64-setup.exe",
+  "bridge_ok_text": "5 channels",
+  "uninstall_registry_filter": "*Comms MCP*"
+}
