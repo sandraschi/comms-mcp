@@ -23,7 +23,7 @@ logger = logging.getLogger("comms_mcp.admin")
         "openWorldHint": False,
     },
     output_schema={"type": "object"},
-    version="0.9.2",
+    version="0.9.3",
 )
 async def comms_shutdown(
     confirm: Annotated[
