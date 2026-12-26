@@ -16,7 +16,7 @@ import {
     Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { apiUrl, retryReadsDuringStartup } from "./lib/api";
 import Allowlist from "./pages/Allowlist";
 import Chat from "./pages/Chat";
@@ -100,6 +100,8 @@ export default function App() {
         version: string;
         channels: string[];
     } | null>(null);
+    // A new <main> per page starts at its top and drops the data of the last page.
+    const { pathname } = useLocation();
     useEffect(() => {
         api.get("/capabilities")
             .then((r) => setCaps(r.data))
@@ -109,10 +111,10 @@ export default function App() {
     }, []);
     return (
         <div
-            className="flex min-h-screen bg-zinc-950 text-zinc-100"
+            className="flex h-screen overflow-clip bg-zinc-950 text-zinc-100"
             data-testid="comms-console"
         >
-            <aside className="w-52 shrink-0 border-r border-zinc-800 bg-zinc-900/40 p-4">
+            <aside className="w-52 shrink-0 overflow-y-auto border-r border-zinc-800 bg-zinc-900/40 p-4">
                 <div className="mb-6 flex items-center gap-2">
                     <InboxIcon className="h-5 w-5 text-amber-400" />
                     <div>
@@ -143,7 +145,7 @@ export default function App() {
                     ))}
                 </nav>
             </aside>
-            <main className="flex-1 p-8">
+            <main key={pathname} className="min-w-0 flex-1 overflow-y-auto p-8">
                 <Routes>
                     <Route path="/" element={<Dashboard />} />
                     <Route

@@ -2,6 +2,12 @@
 
 Running record for Tauri/NSIS builds. Newest entry first.
 
+## 2026-12-27 - 0.9.3
+
+- The 0.9.2 installer test passed with 10 of 15 pages opened: it could not scroll the menu, and did not say so.
+  `cua-smoke.py` v26 fails in that case.
+- The cause in the app: the page had no scroll area of its own, so scrolling moved the menu too. Fixed in `App.tsx`.
+
 ## 2026-12-26 - 0.9.2 (first released installer)
 
 Problems found in the checklist run (TAURI_PRODUCTION_PITFALLS A-L) and their fixes:

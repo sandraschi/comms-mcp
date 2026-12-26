@@ -1,6 +1,6 @@
 # Tools
 
-## comms_ops - unified comms portmanteau (v0.9.2, text only)
+## comms_ops - unified comms portmanteau (v0.9.3, text only)
 
 | operation | channels | Description |
 |---|---|---|

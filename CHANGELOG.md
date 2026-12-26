@@ -1,5 +1,12 @@
 # Changelog — comms-mcp
 
+## [0.9.3] - 2026-12-27
+
+- In a small window the whole app scrolled instead of the page, so a page opened from the lower part of the menu
+  looked empty, and the menu itself could scroll out of view. The page and the menu scroll separately now.
+- Switching channels no longer shows the previous channel's status while the new page loads.
+- Installer test: it opens all 15 pages. The test of 0.9.2 opened ten of them.
+
 ## [0.9.2] - 2026-12-26
 
 First release with a Windows installer.

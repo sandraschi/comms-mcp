@@ -21,7 +21,7 @@ through [winget](https://learn.microsoft.com/en-us/windows/package-manager/winge
 
 ## Desktop app (Windows installer)
 
-1. Download `comms-mcp-0.9.2-setup.exe` from the
+1. Download `comms-mcp-0.9.3-setup.exe` from the
    [latest release](https://github.com/sandraschi/comms-mcp/releases/latest) and run it.
    It is unsigned: if SmartScreen warns, choose **More info > Run anyway**.
 2. It installs for your user account (no admin) and needs no Python or Node. Start

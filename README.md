@@ -22,7 +22,7 @@ Microsoft Teams, and Signal, with a local web console and a per-channel allowlis
 
 ### Desktop app (Windows 10/11)
 
-Download **`comms-mcp-0.9.2-setup.exe`** from the
+Download **`comms-mcp-0.9.3-setup.exe`** from the
 [latest release](https://github.com/sandraschi/comms-mcp/releases/latest) and run it.
 It installs the console and its backend for your user account (no admin rights, no
 Python, no Node). The installer is unsigned, so Windows SmartScreen may show a
@@ -33,7 +33,7 @@ installer; Telegram, Slack and Teams work without them.
 
 ### Claude Desktop
 
-Download `comms-mcp-0.9.2.mcpb` from the same release and drag it onto the Claude
+Download `comms-mcp-0.9.3.mcpb` from the same release and drag it onto the Claude
 Desktop window. It needs **uv** (`winget install astral-sh.uv`).
 
 ### From source
