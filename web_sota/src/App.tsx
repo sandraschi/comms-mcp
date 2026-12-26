@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
-import { apiUrl } from "./lib/api";
+import { apiUrl, retryReadsDuringStartup } from "./lib/api";
 import Allowlist from "./pages/Allowlist";
 import Chat from "./pages/Chat";
 import ChannelPage from "./pages/channels/ChannelPage";
@@ -31,6 +31,7 @@ import Skills from "./pages/Skills";
 import Tools from "./pages/Tools";
 
 const api = axios.create({ baseURL: apiUrl("/api"), timeout: 10000 });
+retryReadsDuringStartup(api);
 
 export interface StatusData {
     configured: boolean;

@@ -30,6 +30,8 @@ _hidden = [
     "joserfc",
     "joserfc.jwk",
     "joserfc.jwt",
+    "mcp.types",
+    "multipart",
 ]
 for _pkg in ("comms_mcp", "fastapi", "slack_sdk", "prefab_ui"):
     try:
@@ -41,7 +43,7 @@ a = Analysis(
     ["run_server.py"],
     pathex=["src"],
     binaries=[],
-    datas=[("src/comms_mcp", "comms_mcp")],
+    datas=[("src/comms_mcp", "comms_mcp"), ("skills", "skills")],
     hiddenimports=_hidden,
     hookspath=[],
     hooksconfig={},
@@ -82,7 +84,9 @@ SKIP = [
     "sklearn",
     "onnxruntime",
 ]
-a.binaries = [b for b in a.binaries if not any(s in b[0].lower() for s in SKIP)]
+# Compare the top-level package only: a substring match also drops unrelated files.
+_skip = {s.lower() for s in SKIP}
+a.binaries = [b for b in a.binaries if b[0].replace("\\", "/").split("/")[0].split(".")[0].lower() not in _skip]
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 exe = EXE(
     pyz,
@@ -98,5 +102,5 @@ exe = EXE(
     upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=False,
+    console=True,  # stdio MCP needs real pipes; the shell starts it with CREATE_NO_WINDOW
 )

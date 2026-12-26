@@ -37,7 +37,7 @@ fn dev_backend_path() -> Option<PathBuf> {
     path.exists().then_some(path)
 }
 
-fn log_line(app: &AppHandle, message: &str) {
+pub fn log_line(app: &AppHandle, message: &str) {
     eprintln!("[backend] {message}");
     if let Ok(dir) = app.path().app_log_dir() {
         let _ = fs::create_dir_all(&dir);
@@ -139,7 +139,7 @@ fn port_holder_is_responsive(port: u16) -> bool {
     };
     let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
-    let request = format!("GET /health HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
+    let request = format!("GET {HEALTH_PATH} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
     if stream.write_all(request.as_bytes()).is_err() {
         return false; // connected but can't even send - treat as a zombie
     }
@@ -153,9 +153,19 @@ fn port_holder_is_responsive(port: u16) -> bool {
     String::from_utf8_lossy(&buf[..n]).split_whitespace().nth(1) == Some("200")
 }
 
+/// powershell.exe without a console window: the shell has no console of its own, so every
+/// plain call would flash one.
+#[cfg(windows)]
+fn hidden_powershell() -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut command = Command::new("powershell.exe");
+    command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    command
+}
+
 /// Image-scoped kill + poll: kills only `comms-mcp-backend`/`comms-mcp-native`
-/// processes, then polls up to 240s with a re-kill at 5s and a UAC-elevated
-/// escalation at 15s if the port is still occupied.
+/// processes, then polls up to 240s with a re-kill at 5s if
+/// the port is still occupied. No elevated retry: end users must not get a UAC prompt.
 ///
 /// Deliberately does NOT fall back to a blind port-PID kill
 /// (`Get-NetTCPConnection -LocalPort {port} | taskkill /F /PID
@@ -187,7 +197,7 @@ fn free_port(port: u16) -> bool {
              | Where-Object {{ $_.Id -ne {self_pid} }} \
              | ForEach-Object {{ taskkill /F /PID $_.Id /T 2>$null }}"
         );
-        let _ = Command::new("powershell.exe")
+        let _ = hidden_powershell()
             .args(["-NoProfile", "-Command", &img_kill])
             .stdout(Stdio::null()).stderr(Stdio::null())
             .status();
@@ -196,7 +206,7 @@ fn free_port(port: u16) -> bool {
             "if (Get-NetTCPConnection -State Listen -LocalPort {port} -ErrorAction SilentlyContinue) {{ 1 }} else {{ 0 }}"
         );
         for i in 0..240 {
-            let output = Command::new("powershell.exe")
+            let output = hidden_powershell()
                 .args(["-NoProfile", "-Command", &poll_script])
                 .stdout(Stdio::piped()).stderr(Stdio::null())
                 .output();
@@ -208,21 +218,8 @@ fn free_port(port: u16) -> bool {
             }
 
             if i == 5 {
-                let _ = Command::new("powershell.exe")
+                let _ = hidden_powershell()
                     .args(["-NoProfile", "-Command", &img_kill])
-                    .status();
-            }
-            if i == 15 {
-                // Elevated retry is still image-scoped only - no blind
-                // port-PID fallback here either, same reasoning as img_kill
-                // above (TAURI_PRODUCTION_PITFALLS.md wslrelay incident).
-                let elevated = format!(
-                    "Start-Process powershell -Verb RunAs -WindowStyle Hidden -ArgumentList \
-                     '-NoProfile -Command \"Stop-Process -Name comms-mcp-backend -Force -ErrorAction SilentlyContinue; \
-                     taskkill /F /IM comms-mcp-backend.exe /T 2>$null\"'"
-                );
-                let _ = Command::new("powershell.exe")
-                    .args(["-NoProfile", "-Command", &elevated])
                     .status();
             }
             thread::sleep(Duration::from_secs(1));
