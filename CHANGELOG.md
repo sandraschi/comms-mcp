@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Closing the desktop app left its backend server running, and the next start used that old server, also after
+  an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
+  earlier run left behind. Dev servers and services on the port are not touched.
+
 - **Installed app port**: the Tauri app's backend is now 11286 (was 11238, which
   the fleet registry gave to fleet-launcher-mcp). Registered as
   `comms-mcp-native`. Installed copies keep 11238 until a new installer is built.
