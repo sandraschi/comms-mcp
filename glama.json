@@ -1,6 +1,6 @@
 {
   "name": "comms-mcp",
-  "version": "0.4.0",
+  "version": "0.9.2",
   "description": "Unified fleet comms gateway - Telegram, WhatsApp (baileys sidecar), Slack (Socket Mode), Teams (Graph device flow). Allowlist-gated send, sanitized inbound with 7-day retention. comms_ops portmanteau.",
   "repository": "https://github.com/sandraschi/comms-mcp",
   "homepage": "https://github.com/sandraschi/comms-mcp",

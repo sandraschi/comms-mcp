@@ -36,7 +36,7 @@ def _error_response(operation: str, channel: str, error: str) -> dict[str, Any]:
         "openWorldHint": True,
     },
     output_schema={"type": "object"},
-    version="0.8.0",
+    version="0.9.2",
 )
 async def comms_ops(
     operation: Annotated[
