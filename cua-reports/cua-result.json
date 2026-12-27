@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "smoke_version": 28,
+  "product": "Comms MCP",
+  "installer": "new-setup.exe",
+  "installer_sha256": "e45dccecfd6cfc9f5ff83504a0a4f223a7ab9e8d3ad52ec1dd6171ed4f5c44e7",
+  "installer_size": 34201348,
+  "pywinauto": true,
+  "backend_receipt_proof": true,
+  "phases": [
+    {
+      "name": "Kill stale processes",
+      "ok": true
+    },
+    {
+      "name": "Install NSIS",
+      "ok": true
+    },
+    {
+      "name": "Launch app",
+      "ok": true
+    },
+    {
+      "name": "Verify window",
+      "ok": true
+    },
+    {
+      "name": "Screenshot",
+      "ok": true
+    },
+    {
+      "name": "Feature route",
+      "ok": true
+    },
+    {
+      "name": "Check diagnostics",
+      "ok": true
+    },
+    {
+      "name": "WebView bridge",
+      "ok": true
+    },
+    {
+      "name": "Nav click-through",
+      "ok": true
+    },
+    {
+      "name": "Backend-receipt proof",
+      "ok": true
+    },
+    {
+      "name": "Analyze app logs",
+      "ok": true
+    },
+    {
+      "name": "No terminals opened by the app",
+      "ok": true
+    },
+    {
+      "name": "Uninstall",
+      "ok": true
+    }
+  ],
+  "passed": 13,
+  "failed": 0,
+  "all_passed": true,
+  "finished_at": "2026-12-27T14:34:24.254523+00:00"
+}
